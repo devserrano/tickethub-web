@@ -2,8 +2,8 @@
 // Orden de carga en cada página: tailwind-config.js, config.js, api.js, app.js
 //
 // Convenciones del HTML que este archivo entiende:
-//   <body data-access="USER ADMIN">      roles que pueden ver la pantalla (si el rol no está, redirige al inicio)
-//   data-roles="AGENT ADMIN"             muestra ese elemento solo a esos roles (menú lateral)
+//   <body data-access="SOLICITANTE ADMINISTRADOR">      roles que pueden ver la pantalla (si el rol no está, redirige al inicio)
+//   data-roles="AGENTE ADMINISTRADOR"             muestra ese elemento solo a esos roles (menú lateral)
 //   data-user-name / -initials / -email  se llenan con los datos de la sesión
 //   data-role-label                      se llena con el nombre del rol
 (function () {
@@ -11,7 +11,7 @@
 
   const STORAGE_KEY = 'th-session';
   const PUBLIC_PAGES = ['login.html', 'registro.html', 'index.html', ''];
-  const ROLE_LABELS = { USER: 'Solicitante', LIBERADOR: 'Liberador', AGENT: 'Agente', ADMIN: 'Administrador' };
+  const ROLE_LABELS = { SOLICITANTE: 'Solicitante', LIBERADOR: 'Liberador', AGENTE: 'Agente', ADMINISTRADOR: 'Administrador' };
 
   const currentPage = () => location.pathname.split('/').pop();
   const isPublicPage = () => PUBLIC_PAGES.includes(currentPage());
@@ -60,7 +60,7 @@
   };
 
   // Por ahora todos los roles entran al dashboard. Cuando existan las demás pantallas,
-  // aquí se decide a dónde manda cada rol (por ejemplo USER -> mis-tickets.html).
+  // aquí se decide a dónde manda cada rol (por ejemplo SOLICITANTE -> mis-tickets.html).
   TH.homeFor = function (role) {
     return 'dashboard.html';
   };
@@ -70,7 +70,9 @@
     location.href = 'login.html';
   };
 
-  TH.roleLabel = (role) => ROLE_LABELS[role] || role;
+  TH.roleLabel = (rol) => ROLE_LABELS[rol] || rol;
+  // El nombre se arma aquí con las tres partes que guarda la API (nunca se guardan juntas)
+  TH.fullName = (user) => [user.nombres, user.apellidoPaterno, user.apellidoMaterno].filter(Boolean).join(' ');
 
   TH.initials = function (name) {
     const words = (name || '').trim().split(/\s+/).filter(Boolean);
@@ -104,10 +106,10 @@
   }
 
   function applyUser(user) {
-    fill('[data-user-name]', user.name);
-    fill('[data-user-initials]', TH.initials(user.name));
+    fill('[data-user-name]', TH.fullName(user));
+    fill('[data-user-initials]', TH.initials(TH.fullName(user)));
     fill('[data-user-email]', user.email);
-    fill('[data-role-label]', TH.roleLabel(user.role));
+    fill('[data-role-label]', TH.roleLabel(user.rol));
   }
 
   function applyRole(role) {
@@ -123,7 +125,7 @@
 
   if (isPublicPage()) {
     if (session) {
-      location.replace(TH.homeFor(session.user.role)); // ya inició sesión: no necesita ver el login
+      location.replace(TH.homeFor(session.user.rol)); // ya inició sesión: no necesita ver el login
     } else if (['', 'index.html'].includes(currentPage())) {
       location.replace('login.html');
     }
@@ -141,12 +143,12 @@
   document.addEventListener('DOMContentLoaded', function () {
     const user = session.user;
     const allowed = (document.body.dataset.access || '').split(/\s+/).filter(Boolean);
-    if (allowed.length && !allowed.includes(user.role)) {
-      location.replace(TH.homeFor(user.role));
+    if (allowed.length && !allowed.includes(user.rol)) {
+      location.replace(TH.homeFor(user.rol));
       return;
     }
 
-    applyRole(user.role);
+    applyRole(user.rol);
     applyUser(user);
     document.querySelectorAll('[data-logout], aside a[href="login.html"]').forEach((link) => {
       link.addEventListener('click', (event) => {
@@ -162,7 +164,7 @@
         .me()
         .then((fresh) => {
           TH.session.updateUser(fresh);
-          applyRole(fresh.role);
+          applyRole(fresh.rol);
           applyUser(fresh);
         })
         .catch(() => {});

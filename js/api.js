@@ -59,8 +59,8 @@
   TH.auth = {
     login: (email, password) =>
       TH.api('/auth/login', { method: 'POST', body: { email, password }, auth: false }),
-    register: (name, email, password) =>
-      TH.api('/auth/register', { method: 'POST', body: { name, email, password }, auth: false }),
+    register: (nombres, apellidoPaterno, apellidoMaterno, email, password) =>
+      TH.api('/auth/register', { method: 'POST', body: { nombres, apellidoPaterno, apellidoMaterno, email, password }, auth: false }),
     me: () => TH.api('/users/me'),
   };
 })();
