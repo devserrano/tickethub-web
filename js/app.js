@@ -59,10 +59,11 @@
     },
   };
 
-  // Por ahora todos los roles entran al dashboard. Cuando existan las demás pantallas,
-  // aquí se decide a dónde manda cada rol (por ejemplo SOLICITANTE -> mis-tickets.html).
-  TH.homeFor = function (role) {
-    return 'dashboard.html';
+  // A dónde llega cada rol al iniciar sesión: a su lista de trabajo. El dashboard sigue con datos de ejemplo.
+  const HOME_SCOPE = { SOLICITANTE: 'MINE', LIBERADOR: 'INBOX', AGENTE: 'ASSIGNED', ADMINISTRADOR: 'ALL' };
+  TH.homeScope = (rol) => HOME_SCOPE[rol] || 'MINE';
+  TH.homeFor = function (rol) {
+    return 'tickets.html?scope=' + TH.homeScope(rol);
   };
 
   TH.logout = function () {
