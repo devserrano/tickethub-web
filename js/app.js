@@ -10,7 +10,7 @@
   const TH = (window.TH = window.TH || {});
 
   const STORAGE_KEY = 'th-session';
-  const PUBLIC_PAGES = ['login.html', 'registro.html', 'index.html', ''];
+  const PUBLIC_PAGES = ['login.html', 'registro.html', 'recuperar.html', 'restablecer.html', 'index.html', ''];
   const ROLE_LABELS = { SOLICITANTE: 'Solicitante', LIBERADOR: 'Liberador', AGENTE: 'Agente', ADMINISTRADOR: 'Administrador' };
 
   const currentPage = () => location.pathname.split('/').pop();
@@ -124,7 +124,8 @@
   const session = TH.session.get();
 
   if (isPublicPage()) {
-    if (session) {
+    // restablecer.html se abre desde un correo: aunque haya sesión iniciada, debe poder cambiar la contraseña
+    if (session && currentPage() !== 'restablecer.html') {
       location.replace(TH.homeFor(session.user.rol)); // ya inició sesión: no necesita ver el login
     } else if (['', 'index.html'].includes(currentPage())) {
       location.replace('login.html');

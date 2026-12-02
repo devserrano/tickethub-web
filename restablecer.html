@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nueva contraseña - TicketHub</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="css/styles.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tailwind-config.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col justify-center items-center">
+<main class="w-full">
+<div class="flex flex-col w-full items-center justify-center py-12 px-4 sm:px-6 min-h-screen">
+<div class="w-full max-w-[460px] mx-auto flex flex-col items-center">
+<div class="flex items-center gap-2.5 mb-8">
+<div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">confirmation_number</span></div>
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">Ticket<span class="text-primary-container">Hub</span></span>
+</div>
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-md p-8 sm:p-9">
+<div class="text-center mb-7">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold mb-2">Elige tu nueva contraseña</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Escribe la contraseña que vas a usar desde ahora.</p>
+</div>
+<form class="flex flex-col space-y-4" id="form" onsubmit="event.preventDefault(); cambiar(this);">
+<label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Contraseña nueva</span><input autocomplete="new-password" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" id="pw" minlength="8" maxlength="72" required type="password"/><span class="font-label-sm text-label-sm text-on-surface-variant">Entre 8 y 72 caracteres.</span></label>
+<label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Confirmar contraseña</span><input autocomplete="new-password" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" id="pw2" required type="password"/></label>
+<p class="hidden font-label-md text-label-md text-error" id="error" role="alert"></p>
+<button class="w-full h-10 rounded-lg bg-primary-container text-on-primary font-title-md text-title-md font-semibold flex items-center justify-center gap-2 hover:bg-primary transition-all active:scale-[0.98] shadow-sm" type="submit">Cambiar contraseña</button>
+</form>
+</div>
+<p class="mt-6 font-body-md text-body-md text-on-surface-variant"><a class="text-primary font-semibold hover:underline" href="login.html">Volver a iniciar sesión</a></p>
+</div>
+</div>
+</main>
+<script>
+const token = new URLSearchParams(location.search).get('token');
+if (!token) {
+  document.getElementById('form').innerHTML = '<p class="font-body-md text-body-md text-error">Este enlace no es válido. <a class="text-primary font-semibold hover:underline" href="recuperar.html">Pide uno nuevo</a>.</p>';
+}
+async function cambiar(form) {
+  const error = document.getElementById('error');
+  error.classList.add('hidden');
+  if (document.getElementById('pw').value !== document.getElementById('pw2').value) {
+    error.textContent = 'Las contraseñas no coinciden.';
+    error.classList.remove('hidden');
+    return;
+  }
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    await TH.auth.resetPassword(token, document.getElementById('pw').value);
+    TH.toast('Contraseña cambiada. Ya puedes iniciar sesión.');
+    setTimeout(() => (location.href = 'login.html'), 1500);
+  } catch (e) {
+    error.textContent = e.message;
+    error.classList.remove('hidden');
+    button.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
