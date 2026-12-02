@@ -66,4 +66,18 @@
     resetPassword: (token, newPassword) =>
       TH.api('/auth/reset-password', { method: 'POST', body: { token, newPassword }, auth: false }),
   };
+
+  // Folios y sus acciones (las acciones que se pueden pulsar las decide el back y vienen en `acciones`)
+  TH.tickets = {
+    list: (scope, page = 0, size = 10) => TH.api('/tickets?scope=' + scope + '&page=' + page + '&size=' + size),
+    get: (id) => TH.api('/tickets/' + encodeURIComponent(id)),
+    create: (body) => TH.api('/tickets', { method: 'POST', body }),
+    act: (id, body) => TH.api('/tickets/' + encodeURIComponent(id) + '/actions', { method: 'POST', body }),
+  };
+  TH.users = {
+    agents: (excluding) => TH.api('/users/agents?excluding=' + encodeURIComponent(excluding)),
+  };
+  TH.categories = {
+    list: () => TH.api('/categories'),
+  };
 })();

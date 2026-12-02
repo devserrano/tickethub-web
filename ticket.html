@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detalle del folio - TicketHub</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="css/styles.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tailwind-config.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui.js"></script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased" data-access="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR">
+<aside class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<div class="flex flex-col flex-1 min-h-0">
+<a class="h-16 flex items-center px-space-xl gap-space-sm" href="index.html"><span class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[20px]">confirmation_number</span></span><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">TicketHub</span></a>
+<div class="flex-1 overflow-y-auto px-space-md py-space-sm space-y-space-xl">
+<div class="space-y-space-xs" data-roles="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR"><p class="px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Principal</p><nav class="space-y-space-xs"><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg transition-colors bg-surface-container-high text-primary font-title-md" data-roles="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR" href="dashboard.html"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-body-md text-body-md">Dashboard</span></a></nav></div>
+<div class="space-y-space-xs" data-roles="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR"><p class="px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Solicitante</p><nav class="space-y-space-xs"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-roles="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR" href="tickets.html?scope=MINE"><span class="material-symbols-outlined text-[20px]">confirmation_number</span><span class="font-body-md text-body-md">Mis folios</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-roles="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR" href="nuevo-ticket.html"><span class="material-symbols-outlined text-[20px]">add_circle</span><span class="font-body-md text-body-md">Nuevo folio</span></a></nav></div>
+<div class="space-y-space-xs" data-roles="LIBERADOR ADMINISTRADOR"><p class="px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Revisión</p><nav class="space-y-space-xs"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-roles="LIBERADOR ADMINISTRADOR" href="tickets.html?scope=INBOX"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="font-body-md text-body-md">Bandeja de revisión</span></a></nav></div>
+<div class="space-y-space-xs" data-roles="AGENTE ADMINISTRADOR"><p class="px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Agente</p><nav class="space-y-space-xs"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-roles="AGENTE ADMINISTRADOR" href="tickets.html?scope=ASSIGNED"><span class="material-symbols-outlined text-[20px]">inbox</span><span class="font-body-md text-body-md">Mis pendientes</span></a></nav></div>
+<div class="space-y-space-xs" data-roles="ADMINISTRADOR"><p class="px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Administración</p><nav class="space-y-space-xs"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-roles="ADMINISTRADOR" href="tickets.html?scope=ALL"><span class="material-symbols-outlined text-[20px]">list_alt</span><span class="font-body-md text-body-md">Todos los folios</span></a></nav></div>
+<div class="space-y-space-xs" data-roles="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR"><p class="px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Cuenta</p><nav class="space-y-space-xs"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-roles="SOLICITANTE LIBERADOR AGENTE ADMINISTRADOR" href="perfil.html"><span class="material-symbols-outlined text-[20px]">person</span><span class="font-body-md text-body-md">Mi perfil</span></a></nav></div>
+</div></div>
+<div class="p-space-md bg-surface-container-lowest"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="login.html"><span class="material-symbols-outlined text-[20px]">logout</span><span class="font-body-md text-body-md">Cerrar sesión</span></a></div>
+</aside>
+<div class="pl-64">
+<header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl z-30 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<div class="h-16 w-full px-gutter-desktop flex items-center justify-end gap-space-lg">
+<div class="flex items-center gap-space-lg">
+<!-- SOLO MAQUETA: quitar cuando el rol venga de la sesión -->
+<label class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant" data-demo="role-preview"><span class="material-symbols-outlined text-[16px]">visibility</span><span class="hidden xl:inline">Vista previa de rol</span><select class="bg-surface-container-low text-on-surface rounded-lg px-2 py-1 font-label-md text-label-md focus:outline-none cursor-pointer" id="role-preview"><option value="SOLICITANTE">SOLICITANTE</option><option value="LIBERADOR">LIBERADOR</option><option value="AGENTE">AGENTE</option><option value="ADMINISTRADOR">ADMINISTRADOR</option></select></label>
+
+<a class="flex items-center gap-space-md pl-space-sm hover:opacity-90 transition-opacity" href="perfil.html"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md" data-user-initials="">EG</span><span class="flex flex-col text-left"><span class="font-title-md text-title-md text-on-surface leading-tight" data-user-name="">Elena Gómez</span><span class="inline-flex items-center w-fit px-space-xs bg-surface-container-high text-primary rounded-full font-label-sm text-label-sm" data-role-label="">Administrador</span></span></a>
+</div></div></header>
+<main class="relative pt-16 bg-surface-container-lowest min-h-screen">
+<div class="p-gutter-desktop space-y-space-xl">
+<a class="inline-flex items-center gap-space-xs font-label-md text-label-md text-primary hover:underline" href="tickets.html"><span class="material-symbols-outlined text-[16px]">arrow_back</span>Volver a los folios</a>
+<p class="hidden px-space-md py-space-sm rounded-lg bg-error-container text-on-error-container font-label-md text-label-md" id="error" role="alert"></p>
+<div class="hidden" id="contenido">
+<div class="flex items-start justify-between gap-space-md flex-wrap">
+<div><p class="font-label-md text-label-md text-on-surface-variant" id="folio"></p><h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight" id="titulo"></h1></div>
+<span id="estado"></span>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-space-xl mt-space-xl">
+<div class="xl:col-span-2 space-y-space-xl">
+<section class="rounded-xl border border-outline-variant/40 p-space-xl"><h2 class="font-title-md text-title-md text-on-surface mb-space-sm">Descripción</h2><p class="font-body-md text-body-md text-on-surface whitespace-pre-line break-words" id="descripcion"></p></section>
+<section class="hidden rounded-xl border border-outline-variant/40 p-space-xl space-y-space-sm" id="notas"></section>
+<section class="rounded-xl border border-outline-variant/40 p-space-xl"><h2 class="font-title-md text-title-md text-on-surface mb-space-md">Historial</h2><ol class="space-y-space-md" id="historial"></ol></section>
+</div>
+<div class="space-y-space-xl">
+<section class="rounded-xl border border-outline-variant/40 p-space-xl space-y-space-md"><h2 class="font-title-md text-title-md text-on-surface">Acciones</h2><p class="font-body-sm text-body-sm text-on-surface-variant" id="significado"></p><div class="flex flex-col gap-space-sm" id="acciones"></div></section>
+<section class="rounded-xl border border-outline-variant/40 p-space-xl"><h2 class="font-title-md text-title-md text-on-surface mb-space-md">Información</h2><dl class="space-y-space-sm font-body-md text-body-md" id="datos"></dl></section>
+</div></div></div>
+</div>
+</main>
+</div>
+<script src="js/ticket-detail.js"></script>
+</body>
+</html>
