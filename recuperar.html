@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Recuperar contraseña - TicketHub</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="css/styles.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tailwind-config.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col justify-center items-center">
+<main class="w-full">
+<div class="flex flex-col w-full items-center justify-center py-12 px-4 sm:px-6 min-h-screen">
+<div class="w-full max-w-[460px] mx-auto flex flex-col items-center">
+<div class="flex items-center gap-2.5 mb-8">
+<div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">confirmation_number</span></div>
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">Ticket<span class="text-primary-container">Hub</span></span>
+</div>
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-md p-8 sm:p-9">
+<div class="text-center mb-7">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold mb-2">Recuperar contraseña</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Escribe tu correo y te enviaremos un enlace para elegir una nueva contraseña.</p>
+</div>
+<form class="flex flex-col space-y-4" id="form" onsubmit="event.preventDefault(); enviar(this);">
+<label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Correo electrónico</span><input autocomplete="email" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" id="email" placeholder="nombre@empresa.com" required type="email"/></label>
+<p class="hidden font-label-md text-label-md text-error" id="error" role="alert"></p>
+<p class="hidden font-label-md text-label-md text-primary" id="ok" role="status"></p>
+<button class="w-full h-10 rounded-lg bg-primary-container text-on-primary font-title-md text-title-md font-semibold flex items-center justify-center gap-2 hover:bg-primary transition-all active:scale-[0.98] shadow-sm" type="submit">Enviar enlace</button>
+</form>
+</div>
+<p class="mt-6 font-body-md text-body-md text-on-surface-variant"><a class="text-primary font-semibold hover:underline" href="login.html">Volver a iniciar sesión</a></p>
+</div>
+</div>
+</main>
+<script>
+async function enviar(form) {
+  const button = form.querySelector('button[type="submit"]');
+  const error = document.getElementById('error');
+  const ok = document.getElementById('ok');
+  error.classList.add('hidden');
+  button.disabled = true;
+  try {
+    const r = await TH.auth.forgotPassword(document.getElementById('email').value);
+    ok.textContent = r.message;
+    ok.classList.remove('hidden');
+  } catch (e) {
+    error.textContent = e.message;
+    error.classList.remove('hidden');
+    button.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

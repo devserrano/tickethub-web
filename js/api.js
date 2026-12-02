@@ -62,5 +62,8 @@
     register: (nombres, apellidoPaterno, apellidoMaterno, email, password) =>
       TH.api('/auth/register', { method: 'POST', body: { nombres, apellidoPaterno, apellidoMaterno, email, password }, auth: false }),
     me: () => TH.api('/users/me'),
+    forgotPassword: (email) => TH.api('/auth/forgot-password', { method: 'POST', body: { email }, auth: false }),
+    resetPassword: (token, newPassword) =>
+      TH.api('/auth/reset-password', { method: 'POST', body: { token, newPassword }, auth: false }),
   };
 })();
