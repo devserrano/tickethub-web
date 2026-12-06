@@ -66,6 +66,8 @@
     register: (nombres, apellidoPaterno, apellidoMaterno, email, password) =>
       TH.api('/auth/register', { method: 'POST', body: { nombres, apellidoPaterno, apellidoMaterno, email, password }, auth: false }),
     me: () => TH.api('/users/me'),
+    changePassword: (currentPassword, newPassword) =>
+      TH.api('/users/me/password', { method: 'POST', body: { currentPassword, newPassword } }),
     forgotPassword: (email) => TH.api('/auth/forgot-password', { method: 'POST', body: { email }, auth: false }),
     resetPassword: (token, newPassword) =>
       TH.api('/auth/reset-password', { method: 'POST', body: { token, newPassword }, auth: false }),
@@ -87,6 +89,9 @@
   };
   TH.users = {
     agents: (excluding) => TH.api('/users/agents?excluding=' + encodeURIComponent(excluding)),
+  };
+  TH.dashboard = {
+    get: () => TH.api('/dashboard'),
   };
   TH.reports = {
     tickets: () => TH.api('/reports/tickets', { blob: true }),
