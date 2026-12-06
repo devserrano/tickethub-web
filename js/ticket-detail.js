@@ -47,6 +47,7 @@
     document.getElementById('descripcion').textContent = t.descripcion;
 
     renderNotes(t);
+    renderAttachments(t);
     renderHistory(t);
     renderData(t);
     renderActions(t);
@@ -69,6 +70,100 @@
     });
     box.classList.toggle('hidden', notes.length === 0);
   }
+
+
+  // ---------- Archivos adjuntos ----------
+  const MAX_FILES = 5;
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const ALLOWED = ['image/jpeg', 'image/png', 'application/pdf'];
+  const ICONS = { 'image/jpeg': 'image', 'image/png': 'image', 'application/pdf': 'picture_as_pdf' };
+
+  const size = (bytes) => (bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB');
+
+  function attachmentError(message) {
+    const box = document.getElementById('adjuntos-error');
+    box.textContent = message || '';
+    box.classList.toggle('hidden', !message);
+  }
+
+  function renderAttachments(t) {
+    const list = document.getElementById('adjuntos');
+    list.textContent = '';
+    if (!t.adjuntos.length) {
+      list.appendChild(el('li', 'font-body-sm text-body-sm text-on-surface-variant italic', 'Todavía no hay archivos adjuntos.'));
+    }
+    t.adjuntos.forEach((file) => {
+      const item = el('li', 'flex items-center gap-space-md rounded-lg bg-surface-container-low px-space-md py-space-sm');
+      item.appendChild(el('span', 'material-symbols-outlined text-[22px] text-primary', ICONS[file.tipo] || 'draft'));
+      const text = el('div', 'min-w-0 flex-1');
+      text.appendChild(el('p', 'font-title-md text-title-md text-on-surface truncate', file.nombre));
+      text.appendChild(el('p', 'font-label-sm text-label-sm text-on-surface-variant',
+        size(file.tamano) + ' · ' + file.subidoPor + ' · ' + date(file.creadoEn)));
+      item.appendChild(text);
+      const download = el('button', 'px-space-md py-space-xs rounded-lg font-label-md text-label-md text-primary hover:bg-surface-container-high', 'Descargar');
+      download.type = 'button';
+      download.addEventListener('click', () => downloadFile(file, download));
+      item.appendChild(download);
+      list.appendChild(item);
+    });
+
+    // Subir: solo mientras el folio sigue vivo y no se llegó al máximo
+    const finished = t.estatusId === 107 || t.estatusId === 108;
+    const full = t.adjuntos.length >= MAX_FILES;
+    document.getElementById('adjuntos-subir').classList.toggle('hidden', finished || full);
+    document.getElementById('adjuntos-ayuda').textContent = finished
+      ? 'El folio ya terminó: no admite más archivos.'
+      : full ? 'El folio ya tiene el máximo de ' + MAX_FILES + ' archivos.'
+        : 'Imágenes JPG o PNG y PDF, de hasta 5 MB. Máximo ' + MAX_FILES + ' archivos por folio.';
+  }
+
+  /** La descarga lleva el token, así que no puede ser un enlace simple: se pide el archivo y se guarda desde aquí. */
+  async function downloadFile(file, button) {
+    attachmentError('');
+    button.disabled = true;
+    try {
+      const blob = await TH.tickets.download(id, file.id);
+      const url = URL.createObjectURL(blob);
+      const link = el('a');
+      link.href = url;
+      link.download = file.nombre;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      attachmentError(e.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function uploadFile(file) {
+    attachmentError('');
+    // El back vuelve a revisar todo (incluido el contenido real); esto solo ahorra un viaje con errores evidentes
+    if (file.size > MAX_BYTES) return attachmentError('El archivo pesa más de 5 MB.');
+    if (file.type && !ALLOWED.includes(file.type)) return attachmentError('Solo se aceptan imágenes JPG o PNG y archivos PDF.');
+    const button = document.getElementById('adjuntos-boton');
+    button.disabled = true;
+    button.lastChild.textContent = 'Subiendo…';
+    try {
+      await TH.tickets.upload(id, file);
+      render(await TH.tickets.get(id));
+      TH.toast('Archivo adjuntado.');
+    } catch (e) {
+      attachmentError(e.message);
+    } finally {
+      button.disabled = false;
+      button.lastChild.textContent = 'Subir archivo';
+    }
+  }
+
+  document.getElementById('adjuntos-boton').addEventListener('click', () => document.getElementById('archivo').click());
+  document.getElementById('archivo').addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    event.target.value = ''; // permite volver a elegir el mismo archivo
+    if (file) uploadFile(file);
+  });
 
   function renderHistory(t) {
     const list = document.getElementById('historial');

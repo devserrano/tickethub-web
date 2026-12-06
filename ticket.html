@@ -51,6 +51,13 @@
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-space-xl mt-space-xl">
 <div class="xl:col-span-2 space-y-space-xl">
 <section class="rounded-xl border border-outline-variant/40 p-space-xl"><h2 class="font-title-md text-title-md text-on-surface mb-space-sm">Descripción</h2><p class="font-body-md text-body-md text-on-surface whitespace-pre-line break-words" id="descripcion"></p></section>
+<section class="rounded-xl border border-outline-variant/40 p-space-xl space-y-space-md" id="adjuntos-seccion">
+<div class="flex items-center justify-between gap-space-md flex-wrap"><h2 class="font-title-md text-title-md text-on-surface">Archivos adjuntos</h2>
+<div id="adjuntos-subir"><input class="hidden" id="archivo" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"/>
+<button class="inline-flex items-center gap-space-xs px-space-xl py-space-sm rounded-lg border border-outline-variant text-on-surface font-title-md text-title-md hover:bg-surface-container-low transition-colors" id="adjuntos-boton" type="button"><span class="material-symbols-outlined text-[18px]">attach_file</span>Subir archivo</button></div></div>
+<p class="font-label-sm text-label-sm text-on-surface-variant" id="adjuntos-ayuda">Imágenes JPG o PNG y PDF, de hasta 5 MB. Máximo 5 archivos por folio.</p>
+<p class="hidden font-label-md text-label-md text-error" id="adjuntos-error" role="alert"></p>
+<ul class="space-y-space-sm" id="adjuntos"></ul></section>
 <section class="hidden rounded-xl border border-outline-variant/40 p-space-xl space-y-space-sm" id="notas"></section>
 <section class="rounded-xl border border-outline-variant/40 p-space-xl"><h2 class="font-title-md text-title-md text-on-surface mb-space-md">Historial</h2><ol class="space-y-space-md" id="historial"></ol></section>
 </div>
