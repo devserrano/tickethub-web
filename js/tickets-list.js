@@ -106,5 +106,37 @@
     error.classList.remove('hidden');
   });
 
+  // Reporte en Excel: solo el Administrador ve el botón (y el back lo vuelve a exigir: otro rol recibe 403)
+  const reportButton = document.getElementById('reporte');
+  if (rol === 'ADMINISTRADOR') {
+    reportButton.classList.remove('hidden');
+    reportButton.classList.add('inline-flex');
+  }
+  reportButton.addEventListener('click', async () => {
+    const label = reportButton.lastElementChild;
+    reportButton.disabled = true;
+    label.textContent = 'Generando…';
+    try {
+      const blob = await TH.reports.tickets();
+      const url = URL.createObjectURL(blob);
+      const link = el('a');
+      link.href = url;
+      // La fecha local de quien lo descarga (toISOString daría la de UTC, que cerca de la medianoche es otro día)
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      link.download = 'reporte-folios-' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      error.textContent = e.message;
+      error.classList.remove('hidden');
+    } finally {
+      reportButton.disabled = false;
+      label.textContent = 'Descargar reporte (Excel)';
+    }
+  });
+
   TH.ui.markActive();
 })();
