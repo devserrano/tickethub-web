@@ -35,6 +35,33 @@
     error.classList.remove('hidden');
   }
 
+  // El número de folio (TH-0001) es el que se usa para buscar el folio en la lista
+  document.getElementById('copiar').addEventListener('click', async () => {
+    if (!ticket) return;
+    if (await copyText(ticket.folio)) TH.toast('Folio ' + ticket.folio + ' copiado.');
+    else TH.toast('No se pudo copiar. El folio es ' + ticket.folio + '.', 'error');
+  });
+
+  /** Copia al portapapeles. Primero el método moderno; si el navegador no lo permite, el método clásico. */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const box = el('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      box.remove();
+      return ok;
+    }
+  }
+
   // ---------- Pintar el folio ----------
   function render(t) {
     ticket = t;
