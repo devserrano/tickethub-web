@@ -88,6 +88,9 @@
   TH.users = {
     agents: (excluding) => TH.api('/users/agents?excluding=' + encodeURIComponent(excluding)),
   };
+  TH.reports = {
+    tickets: () => TH.api('/reports/tickets', { blob: true }),
+  };
   TH.categories = {
     list: () => TH.api('/categories'),
   };
