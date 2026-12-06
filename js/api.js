@@ -27,8 +27,10 @@
    *   TH.api('/users/me')
    *   TH.api('/auth/login', { method: 'POST', body: { ... }, auth: false })
    */
-  TH.api = async function (path, { method = 'GET', body, auth = true } = {}) {
-    const headers = { 'Content-Type': 'application/json' };
+  TH.api = async function (path, { method = 'GET', body, auth = true, blob = false } = {}) {
+    // Un archivo (FormData) va tal cual: el navegador pone solo el Content-Type con su separador
+    const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+    const headers = isForm ? {} : { 'Content-Type': 'application/json' };
     const session = TH.session && TH.session.get();
     if (auth && session) headers.Authorization = 'Bearer ' + session.token;
 
@@ -37,11 +39,13 @@
       response = await fetch(BASE_URL + path, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : (isForm ? body : JSON.stringify(body)),
       });
     } catch (e) {
       throw new ApiError(0, null); // sin red, back apagado o bloqueado por CORS
     }
+
+    if (blob && response.ok) return response.blob(); // descarga de un archivo
 
     const data = response.status === 204 ? null : await response.json().catch(() => null);
 
@@ -73,6 +77,13 @@
     get: (id) => TH.api('/tickets/' + encodeURIComponent(id)),
     create: (body) => TH.api('/tickets', { method: 'POST', body }),
     act: (id, body) => TH.api('/tickets/' + encodeURIComponent(id) + '/actions', { method: 'POST', body }),
+    upload: (id, file) => {
+      const form = new FormData();
+      form.append('file', file);
+      return TH.api('/tickets/' + encodeURIComponent(id) + '/attachments', { method: 'POST', body: form });
+    },
+    download: (id, attachmentId) =>
+      TH.api('/tickets/' + encodeURIComponent(id) + '/attachments/' + encodeURIComponent(attachmentId), { blob: true }),
   };
   TH.users = {
     agents: (excluding) => TH.api('/users/agents?excluding=' + encodeURIComponent(excluding)),
