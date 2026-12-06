@@ -37,7 +37,7 @@
 <!-- SOLO MAQUETA: quitar cuando el rol venga de la sesión -->
 <label class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant" data-demo="role-preview"><span class="material-symbols-outlined text-[16px]">visibility</span><span class="hidden xl:inline">Vista previa de rol</span><select class="bg-surface-container-low text-on-surface rounded-lg px-2 py-1 font-label-md text-label-md focus:outline-none cursor-pointer" id="role-preview"><option value="SOLICITANTE">SOLICITANTE</option><option value="LIBERADOR">LIBERADOR</option><option value="AGENTE">AGENTE</option><option value="ADMINISTRADOR">ADMINISTRADOR</option></select></label>
 
-<a class="flex items-center gap-space-md pl-space-sm hover:opacity-90 transition-opacity" href="perfil.html"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md" data-user-initials="">EG</span><span class="flex flex-col text-left"><span class="font-title-md text-title-md text-on-surface leading-tight" data-user-name="">Elena Gómez</span><span class="inline-flex items-center w-fit px-space-xs bg-surface-container-high text-primary rounded-full font-label-sm text-label-sm" data-role-label="">Administrador</span></span></a>
+<a class="flex items-center gap-space-md pl-space-sm hover:opacity-90 transition-opacity" href="perfil.html"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md" data-user-initials=""></span><span class="flex flex-col text-left"><span class="font-title-md text-title-md text-on-surface leading-tight" data-user-name=""></span><span class="inline-flex items-center w-fit px-space-xs bg-surface-container-high text-primary rounded-full font-label-sm text-label-sm" data-role-label=""></span></span></a>
 </div></div></header>
 <main class="relative pt-16 bg-surface-container-lowest min-h-screen">
 <div class="p-gutter-desktop space-y-space-xl">
@@ -45,7 +45,9 @@
 <p class="hidden px-space-md py-space-sm rounded-lg bg-error-container text-on-error-container font-label-md text-label-md" id="error" role="alert"></p>
 <div class="hidden" id="contenido">
 <div class="flex items-start justify-between gap-space-md flex-wrap">
-<div><p class="font-label-md text-label-md text-on-surface-variant" id="folio"></p><h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight" id="titulo"></h1></div>
+<div><div class="flex items-center gap-space-sm mb-space-xs"><span class="inline-flex items-center px-space-md py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-headline-sm text-headline-sm tracking-wide" id="folio" title="Número de folio"></span>
+<button aria-label="Copiar el número de folio" class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-low font-label-md text-label-md transition-colors" id="copiar" type="button"><span class="material-symbols-outlined text-[18px]">content_copy</span>Copiar</button></div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight" id="titulo"></h1></div>
 <span id="estado"></span>
 </div>
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-space-xl mt-space-xl">

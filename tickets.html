@@ -37,7 +37,7 @@
 <!-- SOLO MAQUETA: quitar cuando el rol venga de la sesión -->
 <label class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant" data-demo="role-preview"><span class="material-symbols-outlined text-[16px]">visibility</span><span class="hidden xl:inline">Vista previa de rol</span><select class="bg-surface-container-low text-on-surface rounded-lg px-2 py-1 font-label-md text-label-md focus:outline-none cursor-pointer" id="role-preview"><option value="SOLICITANTE">SOLICITANTE</option><option value="LIBERADOR">LIBERADOR</option><option value="AGENTE">AGENTE</option><option value="ADMINISTRADOR">ADMINISTRADOR</option></select></label>
 
-<a class="flex items-center gap-space-md pl-space-sm hover:opacity-90 transition-opacity" href="perfil.html"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md" data-user-initials="">EG</span><span class="flex flex-col text-left"><span class="font-title-md text-title-md text-on-surface leading-tight" data-user-name="">Elena Gómez</span><span class="inline-flex items-center w-fit px-space-xs bg-surface-container-high text-primary rounded-full font-label-sm text-label-sm" data-role-label="">Administrador</span></span></a>
+<a class="flex items-center gap-space-md pl-space-sm hover:opacity-90 transition-opacity" href="perfil.html"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md" data-user-initials=""></span><span class="flex flex-col text-left"><span class="font-title-md text-title-md text-on-surface leading-tight" data-user-name=""></span><span class="inline-flex items-center w-fit px-space-xs bg-surface-container-high text-primary rounded-full font-label-sm text-label-sm" data-role-label=""></span></span></a>
 </div></div></header>
 <main class="relative pt-16 bg-surface-container-lowest min-h-screen">
 <div class="p-gutter-desktop space-y-space-xl">
@@ -48,6 +48,12 @@
 <a class="inline-flex items-center gap-space-sm px-space-xl py-space-sm rounded-lg bg-primary-container text-on-primary-container font-title-md text-title-md hover:bg-primary transition-colors" href="nuevo-ticket.html"><span class="material-symbols-outlined text-[18px]">add</span>Nuevo folio</a>
 </div>
 </div>
+<form class="flex items-center gap-space-sm flex-wrap" id="buscar" novalidate>
+<label class="sr-only" for="buscar-folio">Buscar un folio por su número</label>
+<div class="relative"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant pointer-events-none">search</span>
+<input autocomplete="off" class="h-10 w-64 pl-10 pr-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline focus:ring-2 focus:ring-primary/20" id="buscar-folio" maxlength="14" placeholder="Buscar folio: TH-0001"/></div>
+<button class="h-10 px-space-xl rounded-lg border border-outline-variant text-on-surface font-title-md text-title-md hover:bg-surface-container-low transition-colors" type="submit">Buscar</button>
+</form>
 <div class="flex flex-wrap gap-space-sm" id="pestanas"></div>
 <p class="hidden px-space-md py-space-sm rounded-lg bg-error-container text-on-error-container font-label-md text-label-md" id="error" role="alert"></p>
 <div class="rounded-xl border border-outline-variant/40 overflow-x-auto bg-surface-container-lowest">

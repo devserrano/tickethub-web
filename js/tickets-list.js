@@ -106,6 +106,19 @@
     error.classList.remove('hidden');
   });
 
+  // Buscar un folio por su número: acepta "TH-0001", "th-1" o solo "1". Abre el detalle; si no existe o no
+  // tienes permiso de verlo, el detalle lo dice (404).
+  document.getElementById('buscar').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const match = /^\s*(?:TH[-\s]?)?0*(\d{1,10})\s*$/i.exec(document.getElementById('buscar-folio').value);
+    if (!match || Number(match[1]) === 0) {
+      error.textContent = 'Escribe un folio como TH-0001, o solo su número.';
+      error.classList.remove('hidden');
+      return;
+    }
+    location.href = 'ticket.html?id=' + Number(match[1]);
+  });
+
   // Reporte en Excel: solo el Administrador ve el botón (y el back lo vuelve a exigir: otro rol recibe 403)
   const reportButton = document.getElementById('reporte');
   if (rol === 'ADMINISTRADOR') {
