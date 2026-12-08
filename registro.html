@@ -11,6 +11,8 @@
 <link href="css/styles.css" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="js/tailwind-config.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
 <script src="js/app.js"></script>
 </head>
 <body class="bg-surface-container-low text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col justify-center items-center">
@@ -27,24 +29,39 @@
 <p class="font-body-md text-body-md text-on-surface-variant">Regístrate para levantar y dar seguimiento a tus tickets.</p>
 </div>
 <form class="flex flex-col space-y-4" id="registerForm" onsubmit="event.preventDefault(); register(this);">
-<label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Nombre completo</span><input autocomplete="name" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" minlength="3" required/></label>
+<label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Nombre(s)</span><input autocomplete="given-name" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" maxlength="80" required/></label>
+<label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Apellido paterno</span><input autocomplete="family-name" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" maxlength="50" required/></label>
+<label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Apellido materno (opcional)</span><input autocomplete="additional-name" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" maxlength="50"/></label>
 <label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Correo electrónico corporativo</span><input autocomplete="email" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" placeholder="nombre@empresa.com" required type="email"/></label>
 <label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Contraseña</span><input autocomplete="new-password" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" id="pw" pattern="(?=.*[A-Z])(?=.*[0-9]).{8,}" title="Mínimo 8 caracteres, una mayúscula y un número" required type="password"/><span class="font-label-sm text-label-sm text-on-surface-variant">Mínimo 8 caracteres, con una mayúscula y un número.</span></label>
 <label class="flex flex-col space-y-1.5"><span class="font-label-md text-label-md text-on-surface font-medium">Confirmar contraseña</span><input autocomplete="new-password" class="w-full h-10 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md outline-none placeholder:text-outline transition-all focus:ring-2 focus:ring-primary/20" id="pw2" required type="password"/></label>
 <p class="hidden font-label-md text-label-md text-error" id="pwError">Las contraseñas no coinciden.</p>
-<div class="rounded-lg bg-surface-container-low p-3 flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary text-[18px]">info</span><span>Tu cuenta se crea como <strong class="text-on-surface">Solicitante (USER)</strong>. Un administrador puede cambiar tu rol después.</span></div>
+<div class="rounded-lg bg-surface-container-low p-3 flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary text-[18px]">info</span><span>Tu cuenta se crea como <strong class="text-on-surface">Solicitante</strong>. Un administrador puede cambiar tu rol después.</span></div>
 <button class="w-full h-10 rounded-lg bg-primary-container text-on-primary font-title-md text-title-md font-semibold flex items-center justify-center gap-2 hover:bg-primary transition-all active:scale-[0.98] shadow-sm" type="submit">Crear cuenta</button>
 </form>
 </div>
 <p class="mt-6 font-body-md text-body-md text-on-surface-variant">¿Ya tienes cuenta? <a class="text-primary font-semibold hover:underline" href="login.html">Inicia sesión</a></p>
 <script>
-function register(form) {
+async function register(form) {
   const ok = document.getElementById('pw').value === document.getElementById('pw2').value;
   document.getElementById('pwError').classList.toggle('hidden', ok);
   if (!ok) return;
-  try { localStorage.setItem('th-role', 'USER'); } catch (e) {}
-  TH.toast('Cuenta creada. Ya puedes iniciar sesión.');
-  setTimeout(() => location.href = 'login.html', 1500);
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    await TH.auth.register(
+      form.querySelector('input[autocomplete="given-name"]').value,
+      form.querySelector('input[autocomplete="family-name"]').value,
+      form.querySelector('input[autocomplete="additional-name"]').value,
+      form.querySelector('input[autocomplete="email"]').value,
+      document.getElementById('pw').value
+    );
+    TH.toast('Cuenta creada. Ya puedes iniciar sesión.');
+    setTimeout(() => location.href = 'login.html', 1500);
+  } catch (e) {
+    TH.toast(e.message, 'error');
+    button.disabled = false;
+  }
 }
 </script>
 </div>
