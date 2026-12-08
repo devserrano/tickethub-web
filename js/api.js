@@ -6,7 +6,7 @@
 
   // El back responde los errores con { title, detail, errors? } (formato ProblemDetail).
   function messageFrom(status, problem) {
-    if (status === 0) return 'No se pudo conectar con el servidor. Revisa que el back esté encendido.';
+    if (status === 0) return 'No se pudo conectar con el servidor. Inténtalo de nuevo en unos momentos.';
     if (problem && problem.errors) return Object.values(problem.errors).join(' ');
     if (problem && problem.detail) return problem.detail;
     return 'Ocurrió un error inesperado (' + status + ').';
