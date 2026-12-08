@@ -283,7 +283,7 @@
         if (!agents.length) {
           return { intro: 'No hay agentes disponibles en este momento (están bloqueados, de vacaciones o es el creador del folio).', nodes: [], blocked: true };
         }
-        return { intro: 'Elige al agente que atenderá el folio. Aparecen primero los que tienen menos pendientes.',
+        return { intro: 'Seleccione el agente.',
           nodes: [field('Agente', select)], collect: () => ({ agentId: Number(select.value) }) };
       }
       case 'REJECT':
