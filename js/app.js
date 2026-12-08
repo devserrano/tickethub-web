@@ -117,8 +117,6 @@
     document.querySelectorAll('[data-roles]').forEach((el) => {
       el.hidden = !el.dataset.roles.split(/\s+/).includes(role);
     });
-    // el selector "vista previa de rol" era solo de maqueta: ahora el rol viene de la sesión
-    document.querySelectorAll('[data-demo="role-preview"]').forEach((el) => el.remove());
   }
 
   // ---------- Quién puede ver qué pantalla ----------
