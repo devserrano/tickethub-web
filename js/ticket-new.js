@@ -29,6 +29,46 @@
     });
   }).catch((e) => showError(e.message));
 
+  // Los archivos se guardan aquí hasta crear el folio; después se suben uno por uno
+  const MAX_FILES = 5;
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const ALLOWED = ['image/jpeg', 'image/png', 'application/pdf'];
+  const picker = document.getElementById('archivos');
+  const fileList = document.getElementById('lista-archivos');
+  const fileError = document.getElementById('archivos-error');
+  const files = [];
+
+  function renderFiles() {
+    fileList.textContent = '';
+    files.forEach((file, index) => {
+      const item = TH.ui.el('li', 'flex items-center gap-space-md rounded-lg bg-surface-container-low px-space-md py-space-sm');
+      item.appendChild(TH.ui.el('span', 'min-w-0 flex-1 truncate font-body-md text-body-md text-on-surface', file.name));
+      const remove = TH.ui.el('button', 'font-label-md text-label-md text-error hover:underline', 'Quitar');
+      remove.type = 'button';
+      remove.addEventListener('click', () => {
+        files.splice(index, 1);
+        renderFiles();
+      });
+      item.appendChild(remove);
+      fileList.appendChild(item);
+    });
+  }
+
+  document.getElementById('adjuntar').addEventListener('click', () => picker.click());
+  picker.addEventListener('change', () => {
+    let problem = '';
+    Array.from(picker.files).forEach((file) => {
+      if (files.length >= MAX_FILES) problem = 'Solo puedes adjuntar ' + MAX_FILES + ' archivos.';
+      else if (file.size > MAX_BYTES) problem = file.name + ' pesa más de 5 MB.';
+      else if (file.type && !ALLOWED.includes(file.type)) problem = file.name + ' no es una imagen JPG o PNG ni un PDF.';
+      else files.push(file);
+    });
+    picker.value = ''; // permite volver a elegir el mismo archivo
+    fileError.textContent = problem;
+    fileError.classList.toggle('hidden', !problem);
+    renderFiles();
+  });
+
   function showError(message) {
     error.textContent = message;
     error.classList.remove('hidden');
@@ -50,7 +90,20 @@
         descripcion: description.value.trim(),
         idCategoria: Number(category.value),
       });
-      location.href = 'ticket.html?id=' + created.id;
+      // El folio ya existe: si un archivo falla no se vuelve a crear, se avisa y se puede subir desde el detalle
+      const failed = [];
+      if (files.length) submit.textContent = 'Subiendo archivos…';
+      for (const file of files) {
+        try {
+          await TH.tickets.upload(created.id, file);
+        } catch (e) {
+          failed.push(file.name);
+        }
+      }
+      const open = () => (location.href = 'ticket.html?id=' + created.id);
+      if (!failed.length) return open();
+      TH.toast('El folio se creó, pero no se pudo adjuntar: ' + failed.join(', '), 'error');
+      setTimeout(open, 3500);
     } catch (e) {
       showError(e.message);
       submit.disabled = false;
