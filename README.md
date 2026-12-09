@@ -17,7 +17,7 @@ HTML, Tailwind CSS y JavaScript sin frameworks. Publicada en GitHub Pages.
 | `recuperar.html`, `restablecer.html` | Recuperación de contraseña |
 | `dashboard.html` | Resumen de folios |
 | `tickets.html` | Listas por rol, búsqueda y reporte en Excel |
-| `nuevo-ticket.html` | Alta de folio |
+| `nuevo-ticket.html` | Alta de folio con archivos adjuntos |
 | `ticket.html` | Detalle, historial, adjuntos y acciones |
 | `perfil.html` | Datos de la cuenta y cambio de contraseña |
 
