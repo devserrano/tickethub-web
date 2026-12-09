@@ -1,4 +1,3 @@
-// Mi perfil: tus datos (solo lectura) y el cambio de contraseña. Cambiar el nombre o el correo no forma parte del alcance.
 (function () {
   const { el } = TH.ui;
   const form = document.getElementById('formulario');
@@ -10,7 +9,6 @@
     error.classList.remove('hidden');
   }
 
-  // Los datos se piden al back (no se confía solo en lo guardado en el navegador)
   TH.auth.me().then((u) => {
     const list = document.getElementById('datos');
     [
@@ -26,6 +24,7 @@
     });
   }).catch((e) => showError(e.message));
 
+  // cambio de contraseña
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     error.classList.add('hidden');

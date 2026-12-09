@@ -1,6 +1,3 @@
-// Detalle de un folio. Los botones NO los decide esta pantalla: el back devuelve en `acciones` solo las que esta
-// persona puede hacer ahora (según su rol y el estatus del folio), y aquí se pintan tal cual. Cada botón manda
-// POST /tickets/{id}/actions y el back responde con el folio ya actualizado.
 (function () {
   const { el, date, badge, statusText, ACTION_LABELS } = TH.ui;
   const rol = TH.session.get().user.rol;
@@ -28,21 +25,19 @@
     RESOLVE: 'Folio marcado como resuelto.',
     CONFIRM: 'Folio cerrado. ¡Gracias por confirmar!',
   };
-  const FINAL = [106, 107, 108]; // ya no corre el reloj del SLA
+  const FINAL = [106, 107, 108];
 
   function showError(message) {
     error.textContent = message;
     error.classList.remove('hidden');
   }
 
-  // El número de folio (TH-0001) es el que se usa para buscar el folio en la lista
   document.getElementById('copiar').addEventListener('click', async () => {
     if (!ticket) return;
     if (await copyText(ticket.folio)) TH.toast('Folio ' + ticket.folio + ' copiado.');
     else TH.toast('No se pudo copiar. El folio es ' + ticket.folio + '.', 'error');
   });
 
-  /** Copia al portapapeles. Primero el método moderno; si el navegador no lo permite, el método clásico. */
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -62,7 +57,6 @@
     }
   }
 
-  // ---------- Pintar el folio ----------
   function render(t) {
     ticket = t;
     document.title = t.folio + ' - TicketHub';
@@ -98,8 +92,6 @@
     box.classList.toggle('hidden', notes.length === 0);
   }
 
-
-  // ---------- Archivos adjuntos ----------
   const MAX_FILES = 5;
   const MAX_BYTES = 5 * 1024 * 1024;
   const ALLOWED = ['image/jpeg', 'image/png', 'application/pdf'];
@@ -113,6 +105,7 @@
     box.classList.toggle('hidden', !message);
   }
 
+  // lista de adjuntos
   function renderAttachments(t) {
     const list = document.getElementById('adjuntos');
     list.textContent = '';
@@ -134,7 +127,6 @@
       list.appendChild(item);
     });
 
-    // Subir: solo mientras el folio sigue vivo y no se llegó al máximo
     const finished = t.estatusId === 107 || t.estatusId === 108;
     const full = t.adjuntos.length >= MAX_FILES;
     document.getElementById('adjuntos-subir').classList.toggle('hidden', finished || full);
@@ -144,7 +136,6 @@
         : 'Imágenes JPG o PNG y PDF, de hasta 5 MB. Máximo ' + MAX_FILES + ' archivos por folio.';
   }
 
-  /** La descarga lleva el token, así que no puede ser un enlace simple: se pide el archivo y se guarda desde aquí. */
   async function downloadFile(file, button) {
     attachmentError('');
     button.disabled = true;
@@ -165,9 +156,9 @@
     }
   }
 
+  // subir archivo desde el detalle
   async function uploadFile(file) {
     attachmentError('');
-    // El back vuelve a revisar todo (incluido el contenido real); esto solo ahorra un viaje con errores evidentes
     if (file.size > MAX_BYTES) return attachmentError('El archivo pesa más de 5 MB.');
     if (file.type && !ALLOWED.includes(file.type)) return attachmentError('Solo se aceptan imágenes JPG o PNG y archivos PDF.');
     const button = document.getElementById('adjuntos-boton');
@@ -188,10 +179,11 @@
   document.getElementById('adjuntos-boton').addEventListener('click', () => document.getElementById('archivo').click());
   document.getElementById('archivo').addEventListener('change', (event) => {
     const file = event.target.files[0];
-    event.target.value = ''; // permite volver a elegir el mismo archivo
+    event.target.value = '';
     if (file) uploadFile(file);
   });
 
+  // historial del folio
   function renderHistory(t) {
     const list = document.getElementById('historial');
     list.textContent = '';
@@ -254,7 +246,6 @@
     });
   }
 
-  // ---------- Ventana de cada acción ----------
   function field(label, control, hint) {
     const wrap = el('label', 'flex flex-col gap-space-xs');
     wrap.appendChild(el('span', 'font-label-md text-label-md text-on-surface font-medium', label));
@@ -269,7 +260,6 @@
     return t;
   };
 
-  /** Arma los campos de cada acción y devuelve cómo leer lo que se escribió (o un error si falta algo). */
   async function buildForm(action, t) {
     switch (action) {
       case 'RELEASE': {
@@ -374,7 +364,6 @@
     form.nodes.forEach((n) => fields.appendChild(n));
     if (form.blocked) return;
     confirm.disabled = false;
-    // Al volver a escribir, el aviso de error anterior ya no aplica
     fields.addEventListener('input', () => problem.classList.add('hidden'));
     const first = fields.querySelector('textarea, input, select');
     if (first) first.focus();
@@ -401,7 +390,6 @@
         problem.classList.remove('hidden');
         confirm.disabled = false;
         confirm.textContent = 'Confirmar';
-        // Si alguien más cambió el folio (409), se recarga para mostrar cómo quedó
         if (e.status === 409 || e.status === 403) {
           TH.tickets.get(id).then(render).catch(() => {});
         }
@@ -409,7 +397,6 @@
     });
   }
 
-  // ---------- Carga inicial ----------
   if (!id) {
     showError('Falta indicar el folio.');
   } else {

@@ -1,10 +1,7 @@
-// Cliente de la API: todas las pantallas hablan con el back a través de TH.api().
-// Requiere js/config.js cargado antes. La sesión (TH.session) la define js/app.js.
 (function () {
   const TH = (window.TH = window.TH || {});
   const BASE_URL = (window.TH_CONFIG && window.TH_CONFIG.API_URL) || 'http://localhost:8080';
 
-  // El back responde los errores con { title, detail, errors? } (formato ProblemDetail).
   function messageFrom(status, problem) {
     if (status === 0) return 'No se pudo conectar con el servidor. Inténtalo de nuevo en unos momentos.';
     if (problem && problem.errors) return Object.values(problem.errors).join(' ');
@@ -12,7 +9,6 @@
     return 'Ocurrió un error inesperado (' + status + ').';
   }
 
-  /** Error de la API: trae el status HTTP y un mensaje listo para mostrarle al usuario. */
   class ApiError extends Error {
     constructor(status, problem) {
       super(messageFrom(status, problem));
@@ -22,13 +18,7 @@
   }
   TH.ApiError = ApiError;
 
-  /**
-   * fetch con la URL base y el token ya puestos.
-   *   TH.api('/users/me')
-   *   TH.api('/auth/login', { method: 'POST', body: { ... }, auth: false })
-   */
   TH.api = async function (path, { method = 'GET', body, auth = true, blob = false } = {}) {
-    // Un archivo (FormData) va tal cual: el navegador pone solo el Content-Type con su separador
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
     const headers = isForm ? {} : { 'Content-Type': 'application/json' };
     const session = TH.session && TH.session.get();
@@ -42,15 +32,14 @@
         body: body === undefined ? undefined : (isForm ? body : JSON.stringify(body)),
       });
     } catch (e) {
-      throw new ApiError(0, null); // sin red, back apagado o bloqueado por CORS
+      throw new ApiError(0, null);
     }
 
-    if (blob && response.ok) return response.blob(); // descarga de un archivo
+    if (blob && response.ok) return response.blob();
 
     const data = response.status === 204 ? null : await response.json().catch(() => null);
 
     if (!response.ok) {
-      // token vencido, alterado o usuario desactivado: se cierra la sesión local
       if (response.status === 401 && auth && session) {
         TH.session.clear();
         location.href = 'login.html';
@@ -73,7 +62,7 @@
       TH.api('/auth/reset-password', { method: 'POST', body: { token, newPassword }, auth: false }),
   };
 
-  // Folios y sus acciones (las acciones que se pueden pulsar las decide el back y vienen en `acciones`)
+  // llamadas de folios
   TH.tickets = {
     list: (scope, page = 0, size = 10) => TH.api('/tickets?scope=' + scope + '&page=' + page + '&size=' + size),
     get: (id) => TH.api('/tickets/' + encodeURIComponent(id)),
