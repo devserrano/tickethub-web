@@ -1,5 +1,3 @@
-// Nuevo folio: el solicitante escribe asunto, categoría y descripción. La prioridad NO la elige él (TIC-05):
-// el sistema la asigna y el Liberador puede ajustarla después.
 (function () {
   const form = document.getElementById('formulario');
   const title = document.getElementById('titulo');
@@ -29,7 +27,7 @@
     });
   }).catch((e) => showError(e.message));
 
-  // Los archivos se guardan aquí hasta crear el folio; después se suben uno por uno
+  // maximo 5 archivos de 5 MB, se suben despues de crear el folio
   const MAX_FILES = 5;
   const MAX_BYTES = 5 * 1024 * 1024;
   const ALLOWED = ['image/jpeg', 'image/png', 'application/pdf'];
@@ -63,7 +61,7 @@
       else if (file.type && !ALLOWED.includes(file.type)) problem = file.name + ' no es una imagen JPG o PNG ni un PDF.';
       else files.push(file);
     });
-    picker.value = ''; // permite volver a elegir el mismo archivo
+    picker.value = '';
     fileError.textContent = problem;
     fileError.classList.toggle('hidden', !problem);
     renderFiles();
@@ -77,7 +75,6 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     error.classList.add('hidden');
-    // El back vuelve a validar todo; esto solo evita mandar espacios en blanco por descuido
     if (!title.value.trim() || !description.value.trim()) {
       showError('Escribe el asunto y la descripción.');
       return;
@@ -90,7 +87,6 @@
         descripcion: description.value.trim(),
         idCategoria: Number(category.value),
       });
-      // El folio ya existe: si un archivo falla no se vuelve a crear, se avisa y se puede subir desde el detalle
       const failed = [];
       if (files.length) submit.textContent = 'Subiendo archivos…';
       for (const file of files) {
