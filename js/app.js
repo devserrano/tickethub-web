@@ -1,24 +1,14 @@
-// Sesión, permisos por rol y utilidades compartidas de todas las pantallas (objeto global TH).
-// Orden de carga en cada página: tailwind-config.js, config.js, api.js, app.js
-//
-// Convenciones del HTML que este archivo entiende:
-//   <body data-access="SOLICITANTE ADMINISTRADOR">      roles que pueden ver la pantalla (si el rol no está, redirige al inicio)
-//   data-roles="AGENTE ADMINISTRADOR"             muestra ese elemento solo a esos roles (menú lateral)
-//   data-user-name / -initials / -email  se llenan con los datos de la sesión
-//   data-role-label                      se llena con el nombre del rol
 (function () {
   const TH = (window.TH = window.TH || {});
 
   const STORAGE_KEY = 'th-session';
+  // paginas que no piden sesion
   const PUBLIC_PAGES = ['login.html', 'registro.html', 'recuperar.html', 'restablecer.html', 'index.html', ''];
   const ROLE_LABELS = { SOLICITANTE: 'Solicitante', LIBERADOR: 'Liberador', AGENTE: 'Agente', ADMINISTRADOR: 'Administrador' };
 
   const currentPage = () => location.pathname.split('/').pop();
   const isPublicPage = () => PUBLIC_PAGES.includes(currentPage());
 
-  // ---------- Sesión ----------
-  // El token vive en localStorage. El front solo lee su fecha de vencimiento para no mostrar
-  // pantallas con una sesión muerta; quien decide si el token vale es siempre el back.
   function readExpiry(token) {
     try {
       const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -54,12 +44,10 @@
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch (e) {
-        /* sin storage disponible */
       }
     },
   };
 
-  // A dónde llega cada rol al iniciar sesión: a su lista de trabajo. El dashboard sigue con datos de ejemplo.
   const HOME_SCOPE = { SOLICITANTE: 'MINE', LIBERADOR: 'INBOX', AGENTE: 'ASSIGNED', ADMINISTRADOR: 'ALL' };
   TH.homeScope = (rol) => HOME_SCOPE[rol] || 'MINE';
   TH.homeFor = function (rol) {
@@ -72,7 +60,6 @@
   };
 
   TH.roleLabel = (rol) => ROLE_LABELS[rol] || rol;
-  // El nombre se arma aquí con las tres partes que guarda la API (nunca se guardan juntas)
   TH.fullName = (user) => [user.nombres, user.apellidoPaterno, user.apellidoMaterno].filter(Boolean).join(' ');
 
   TH.initials = function (name) {
@@ -81,7 +68,6 @@
     return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
   };
 
-  /** Aviso flotante abajo a la derecha. */
   TH.toast = function (message, icon = 'check_circle') {
     const el = document.createElement('div');
     el.setAttribute('role', 'status');
@@ -98,7 +84,6 @@
     setTimeout(() => el.remove(), 3500);
   };
 
-  // ---------- Pintar datos de la sesión en la pantalla ----------
   function fill(selector, value) {
     document.querySelectorAll(selector).forEach((el) => {
       if ('value' in el) el.value = value;
@@ -119,13 +104,11 @@
     });
   }
 
-  // ---------- Quién puede ver qué pantalla ----------
   const session = TH.session.get();
 
   if (isPublicPage()) {
-    // restablecer.html se abre desde un correo: aunque haya sesión iniciada, debe poder cambiar la contraseña
     if (session && currentPage() !== 'restablecer.html') {
-      location.replace(TH.homeFor(session.user.rol)); // ya inició sesión: no necesita ver el login
+      location.replace(TH.homeFor(session.user.rol));
     } else if (['', 'index.html'].includes(currentPage())) {
       location.replace('login.html');
     }
@@ -137,7 +120,6 @@
     return;
   }
 
-  // pantalla protegida: se oculta hasta confirmar que el rol tiene acceso (evita ver contenido ajeno un instante)
   document.documentElement.style.visibility = 'hidden';
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -158,7 +140,6 @@
     });
     document.documentElement.style.visibility = '';
 
-    // confirma con el back que la sesión sigue viva (si no, TH.api cierra la sesión y manda al login)
     if (TH.auth) {
       TH.auth
         .me()

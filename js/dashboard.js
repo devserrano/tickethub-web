@@ -1,13 +1,12 @@
-// Dashboard: los números de quien lo abre, calculados por el back solo con los folios que esa persona puede ver.
 (function () {
   const { el, date, badge } = TH.ui;
   const user = TH.session.get().user;
   const rol = user.rol;
   const PRIORITY = { CRITICA: 'Crítica', ALTA: 'Alta', MEDIA: 'Media', BAJA: 'Baja' };
-  // A qué lista lleva la tarjeta "para ti" de cada rol
   const SCOPE = { SOLICITANTE: 'MINE', LIBERADOR: 'INBOX', AGENTE: 'ASSIGNED', ADMINISTRADOR: 'ALL' };
 
   document.getElementById('saludo').textContent = 'Hola, ' + user.nombres;
+  // el resumen cambia segun el rol
   document.getElementById('subtitulo').textContent = 'Resumen de ' + (rol === 'ADMINISTRADOR' ? 'todos los folios del sistema' : 'tus folios');
 
   function card(label, value, icon, alert) {
@@ -21,7 +20,6 @@
   }
 
   function render(d) {
-    // Tarjeta destacada: lo que le toca hacer ahora
     const forYou = document.getElementById('para-ti');
     forYou.href = 'tickets.html?scope=' + SCOPE[rol];
     document.getElementById('para-ti-numero').textContent = d.paraTi;
@@ -34,7 +32,6 @@
       card('Resueltos o cerrados', d.resueltos, 'task_alt', false),
       card('Vencidos (SLA)', d.vencidos, 'alarm', d.vencidos > 0));
 
-    // Barras: un estatus por línea, proporcional al que más folios tiene
     const max = Math.max(1, ...d.porEstatus.map((s) => s.cantidad));
     const bars = document.getElementById('estatus');
     d.porEstatus.forEach((s) => {
@@ -50,7 +47,6 @@
       bars.appendChild(row);
     });
 
-    // Los últimos folios
     const list = document.getElementById('recientes');
     d.recientes.forEach((t) => {
       const item = el('li');

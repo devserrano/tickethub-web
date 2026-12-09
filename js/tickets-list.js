@@ -1,6 +1,3 @@
-// Lista de folios. Una sola pantalla que cambia según el rol y el `scope` de la URL:
-//   MINE (los que creé) · INBOX (mi bandeja de revisión) · ASSIGNED (mis pendientes) · ALL (todos, solo Administrador)
-// Qué puede ver cada rol lo decide el back (devuelve 403 si no corresponde); aquí solo se ofrecen las pestañas que sí.
 (function () {
   const { el, date, badge, statusText } = TH.ui;
   const rol = TH.session.get().user.rol;
@@ -8,6 +5,7 @@
 
   const PRIORITY = { CRITICA: 'Crítica', ALTA: 'Alta', MEDIA: 'Media', BAJA: 'Baja' };
   const SCOPES = {
+    // listas segun el rol
     ALL: { label: 'Todos los folios', desc: 'Todos los folios del sistema.', roles: ['ADMINISTRADOR'], empty: 'Todavía no hay folios.' },
     INBOX: { label: 'Bandeja de revisión', desc: 'Folios que esperan tu revisión: libéralos a un agente, recházalos o cancélalos.', roles: ['LIBERADOR', 'ADMINISTRADOR'], empty: 'No tienes folios por revisar.' },
     ASSIGNED: { label: 'Mis pendientes', desc: 'Folios que tienes en atención.', roles: ['AGENTE', 'ADMINISTRADOR'], empty: 'No tienes folios pendientes.' },
@@ -23,7 +21,6 @@
   document.getElementById('subtitulo').textContent = SCOPES[scope].desc;
   document.title = SCOPES[scope].label + ' - TicketHub';
 
-  // Pestañas: solo las listas que este rol puede ver
   const tabs = document.getElementById('pestanas');
   Object.keys(SCOPES).filter(allowed).forEach((key) => {
     const active = key === scope;
@@ -106,8 +103,6 @@
     error.classList.remove('hidden');
   });
 
-  // Buscar un folio por su número: acepta "TH-0001", "th-1" o solo "1". Abre el detalle; si no existe o no
-  // tienes permiso de verlo, el detalle lo dice (404).
   document.getElementById('buscar').addEventListener('submit', (event) => {
     event.preventDefault();
     const match = /^\s*(?:TH[-\s]?)?0*(\d{1,10})\s*$/i.exec(document.getElementById('buscar-folio').value);
@@ -119,7 +114,6 @@
     location.href = 'ticket.html?id=' + Number(match[1]);
   });
 
-  // Reporte en Excel: solo el Administrador ve el botón (y el back lo vuelve a exigir: otro rol recibe 403)
   const reportButton = document.getElementById('reporte');
   if (rol === 'ADMINISTRADOR') {
     reportButton.classList.remove('hidden');
@@ -134,7 +128,6 @@
       const url = URL.createObjectURL(blob);
       const link = el('a');
       link.href = url;
-      // La fecha local de quien lo descarga (toISOString daría la de UTC, que cerca de la medianoche es otro día)
       const now = new Date();
       const pad = (n) => String(n).padStart(2, '0');
       link.download = 'reporte-folios-' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '.xlsx';
